@@ -73,13 +73,13 @@ All current models: ImageNet-pretrained backbones fine-tuned on `Spectrograms_22
 
 ### Main results (fixed dataset, test set — 297 samples)
 
-| Model | Recipe | Params (trainable) | Test acc | Macro-F1 | Weighted-F1 |
+| Model | Recipe | Trainable / total params | Test acc | Macro-F1 | Weighted-F1 |
 |---|---|---|---|---|---|
-| **MobileNetV3-02** 🏆 | full package (freeze features 0–12) | 5.4M (81%) | **86.5%** | **0.83** | **0.87** |
-| EfficientNet-04 | full package (freeze features 0–5) | 4.0M (79%) | 83.2% | 0.78 | 0.83 |
-| EfficientNet-05 | run-02 baseline config (ablation control) | 4.0M (100%) | 81.1% | 0.82 | 0.81 |
-| ResNet50-02 | full package (layer4 + fc only) | 23.5M (64%) | 80.8% | 0.73 | 0.82 |
-| PreTrained-02 | Watkins warm-start + full package | 4.0M (79%) | 27.3% ❌ | 0.26 | 0.26 |
+| **MobileNetV3-02** 🏆 | full package (freeze features 0–12) | 3.4M / 4.2M (81%) | **86.5%** | **0.83** | **0.87** |
+| EfficientNet-04 | full package (freeze features 0–5) | 3.2M / 4.0M (79%) | 83.2% | 0.78 | 0.83 |
+| EfficientNet-05 | run-02 baseline config (ablation control) | 4.0M / 4.0M (100%) | 81.1% | 0.82 | 0.81 |
+| ResNet50-02 | full package (layer4 + fc only) | 15.0M / 23.5M (64%) | 80.8% | 0.73 | 0.82 |
+| PreTrained-02 | Watkins warm-start + full package | 3.2M / 4.0M (79%) | 27.3% ❌ | 0.26 | 0.26 |
 
 ### Per-class F1 (best model, MobileNetV3-02)
 
@@ -104,7 +104,7 @@ Class 7 recall is 6/6; class 4 (SPL BAJO) went from 0.46 (old baseline) to 0.80.
 
 1. **The data fix dominated everything.** +13 accuracy points (70→81%) with the identical baseline config. No amount of hyperparameter tuning on broken data came close — data quality beat every modelling effort combined.
 2. **The regularisation package buys training stability more than raw accuracy.** On EfficientNet it added +2.1 pts (81.1→83.2) and, more importantly, healthy monotone learning curves — the unregularised control still shot to 99% train accuracy by epoch 14 and relied on early stopping to rescue a good checkpoint.
-3. **Architecture choice mattered more than tuning: smaller generalises better.** MobileNetV3 (5.4M) > EfficientNet-B0 (4.0M, but higher capacity per image) > ResNet-50 (23.5M) on this 1,382-image dataset. ResNet-50 lost even with only layer4 trainable.
+3. **Architecture choice mattered more than tuning: the lightweight networks generalised better.** MobileNetV3 (4.2M params) > EfficientNet-B0 (4.0M) > ResNet-50 (23.5M) on this 1,382-image dataset (parameter counts with the 8-class head, as printed by the training notebooks). ResNet-50 lost even with only layer4 trainable.
 4. **Domain-mismatched transfer learning fails.** Warm-starting from the Watkins bioacoustics model (trained on librosa grayscale mel-spectrograms) collapsed to 27% — its features never matched these MATLAB RGB renders, and the frozen blocks locked the mismatch in. Generic ImageNet features transfer better than narrow-domain features from a different rendering pipeline.
 5. **Remaining error mass is concentrated and explainable:**
    - **Class 3 ↔ 4 confusion**: the two 3.15 kHz tone classes differ only in amplitude (SPL), which per-sample z-score normalisation largely erases.

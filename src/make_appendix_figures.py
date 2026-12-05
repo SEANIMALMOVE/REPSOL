@@ -88,19 +88,24 @@ def learning_curves(repo, out):
     for ax, (label, hist, _) in zip(axes, MODELS):
         h = np.genfromtxt(repo / "Models_output" / f"{hist}_training_history.csv",
                           delimiter=",", names=True)
-        ax.plot(h["epoch"], h["train_acc"], color=CATEGORICAL[0], lw=2, label="Training")
-        ax.plot(h["epoch"], h["val_acc"], color=CATEGORICAL[1], lw=2, label="Validation")
-        sel = "val_macro_f1" if "val_macro_f1" in h.dtype.names else "val_acc"
-        best = h[np.argmax(h[sel])]
-        ax.plot(best["epoch"], best["val_acc"], "o", ms=8, color=CATEGORICAL[1],
+        # histories store accuracy in %; the paper reports every metric as a decimal (0-1)
+        ax.plot(h["epoch"], h["train_acc"] / 100, color=CATEGORICAL[0], lw=2, label="Training")
+        ax.plot(h["epoch"], h["val_acc"] / 100, color=CATEGORICAL[1], lw=2, label="Validation")
+        # checkpoint actually kept: best val macro-F1 (regularised runs) or lowest val loss
+        # (the unregularised EfficientNet-B0 run, trained with src/EfficientNet/train.py)
+        if "val_macro_f1" in h.dtype.names:
+            best = h[np.argmax(h["val_macro_f1"])]
+        else:
+            best = h[np.argmin(h["val_loss"])]
+        ax.plot(best["epoch"], best["val_acc"] / 100, "o", ms=8, color=CATEGORICAL[1],
                 markeredgecolor="white", markeredgewidth=2, zorder=3)
         ax.set_title(label, fontsize=10, color=TEXT)
-        ax.set_ylim(0, 100)
+        ax.set_ylim(0, 1)
         ax.set_xlim(0, 31)
         ax.grid(axis="y", color="#e6e5e0", lw=0.8)
         ax.set_xlabel("Epoch")
     for ax in axes[::3]:
-        ax.set_ylabel("Accuracy (%)")
+        ax.set_ylabel("Accuracy")
     legend_ax = axes[5]
     legend_ax.axis("off")
     handles = [

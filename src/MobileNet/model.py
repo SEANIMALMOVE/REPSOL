@@ -14,7 +14,8 @@ except Exception:
 class MobileNetV3Spectrogram(nn.Module):
     """MobileNetV3-Large pretrained on ImageNet, adapted for spectrogram classification.
 
-    Lightweight (~5.4M params) and CPU-friendly: hard-swish activations and
+    Lightweight (5.4M params in the 1,000-class ImageNet version; 4.2M with the
+    8-class head used here) and CPU-friendly: hard-swish activations and
     squeeze-excitation blocks give near-EfficientNet accuracy at lower compute.
     Accepts 1-channel or 3-channel input; single-channel inputs are repeated
     across 3 channels before the backbone.
